@@ -1,0 +1,1 @@
+{"statusCode": 200, "headers": {"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"}, "body": "{\"message\": \"\u0110\u0103ng k\u00fd th\u00e0nh c\u00f4ng!\", \"userId\": \"3df64e5f-7e42-4dcb-87b9-1b1dccd77e4e\"}"}

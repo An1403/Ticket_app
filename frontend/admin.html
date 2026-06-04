@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TicketApp — Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+        :root {
+            --bg:#0a0a0f; --surface:#111118; --surface2:#1a1a24; --border:#2a2a3a;
+            --accent:#7c5cfc; --accent2:#fc5c7d; --gold:#f5c842;
+            --text:#e8e8f0; --muted:#6b6b80; --success:#2dd4a0; --danger:#fc5c7d;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width: 240px; min-height:100vh; background:var(--surface);
+            border-right:1px solid var(--border); display:flex; flex-direction:column;
+            position: fixed; top:0; left:0; bottom:0; z-index:50;
+        }
+        .sidebar-logo {
+            padding:24px 20px; border-bottom:1px solid var(--border);
+            font-family:'Syne',sans-serif; font-weight:800; font-size:18px;
+            display:flex; align-items:center; gap:10px;
+        }
+        .sidebar-logo .logo-text { background:linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .admin-badge { font-size:10px; background:rgba(124,92,252,.2); color:var(--accent); border:1px solid rgba(124,92,252,.3); padding:2px 8px; border-radius:20px; font-family:'DM Sans',sans-serif; font-weight:600; }
+
+        .sidebar-nav { padding:16px 12px; flex:1; }
+        .nav-section { font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); padding:8px 8px 6px; margin-top:8px; }
+        .nav-item {
+            display:flex; align-items:center; gap:10px; padding:10px 12px;
+            border-radius:8px; cursor:pointer; font-size:14px; font-weight:500;
+            color:var(--muted); transition:all .2s; margin-bottom:2px;
+        }
+        .nav-item:hover { background:var(--surface2); color:var(--text); }
+        .nav-item.active { background:rgba(124,92,252,.15); color:var(--accent); }
+        .nav-item .badge { margin-left:auto; background:var(--accent); color:white; font-size:11px; padding:1px 7px; border-radius:20px; }
+
+        .sidebar-footer { padding:16px; border-top:1px solid var(--border); }
+        .admin-info { display:flex; align-items:center; gap:10px; padding:10px; background:var(--surface2); border-radius:10px; border:1px solid var(--border); }
+        .admin-avatar { width:32px; height:32px; border-radius:8px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:white; }
+        .admin-name { font-size:13px; font-weight:600; }
+        .admin-role { font-size:11px; color:var(--muted); }
+
+        /* ── MAIN ── */
+        .main { margin-left:240px; flex:1; padding:32px; min-height:100vh; }
+
+        .page-header { margin-bottom:28px; }
+        .page-title { font-family:'Syne',sans-serif; font-size:26px; font-weight:800; margin-bottom:4px; }
+        .page-sub { color:var(--muted); font-size:14px; }
+
+        /* ── LOGIN ── */
+        .login-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; width:100%; }
+        .login-box { width:100%; max-width:400px; background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:40px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+        .login-title { font-family:'Syne',sans-serif; font-size:24px; font-weight:800; margin-bottom:6px; }
+        .login-sub { color:var(--muted); font-size:13px; margin-bottom:28px; display:flex; align-items:center; gap:6px; }
+        .field { margin-bottom:16px; }
+        .field label { display:block; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin-bottom:8px; }
+        .field input, .field select, .field textarea {
+            width:100%; padding:11px 14px; background:var(--surface2); border:1px solid var(--border);
+            border-radius:8px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px; outline:none; transition:all .2s;
+        }
+        .field input:focus, .field select:focus, .field textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(124,92,252,.12); }
+        .field input::placeholder, .field textarea::placeholder { color:var(--muted); }
+        .field textarea { resize:vertical; min-height:80px; }
+        .field select option { background:var(--surface); }
+
+        /* ── BUTTONS ── */
+        .btn { padding:10px 18px; border-radius:8px; border:none; cursor:pointer; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; transition:all .2s; display:inline-flex; align-items:center; gap:7px; }
+        .btn-primary { background:linear-gradient(135deg,var(--accent),#9b7dff); color:white; box-shadow:0 4px 15px rgba(124,92,252,.25); }
+        .btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(124,92,252,.4); }
+        .btn-ghost { background:transparent; color:var(--muted); border:1px solid var(--border); }
+        .btn-ghost:hover { color:var(--text); border-color:var(--accent); }
+        .btn-danger { background:rgba(252,92,125,.1); color:var(--danger); border:1px solid rgba(252,92,125,.3); }
+        .btn-danger:hover { background:rgba(252,92,125,.2); }
+        .btn-success { background:rgba(45,212,160,.1); color:var(--success); border:1px solid rgba(45,212,160,.2); }
+        .btn-full { width:100%; justify-content:center; padding:13px; font-size:14px; }
+
+        /* ── STATS ── */
+        .stats-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; margin-bottom:28px; }
+        .stat-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; }
+        .stat-card-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+        .stat-icon { width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; }
+        .si-purple { background:rgba(124,92,252,.15); color:var(--accent); }
+        .si-pink   { background:rgba(252,92,125,.15); color:var(--accent2); }
+        .si-gold   { background:rgba(245,200,66,.15);  color:var(--gold); }
+        .si-green  { background:rgba(45,212,160,.15);  color:var(--success); }
+        .si-blue   { background:rgba(92,125,252,.15);  color:#5c7dfc; }
+        .stat-trend { font-size:11px; padding:3px 8px; border-radius:20px; }
+        .trend-up   { background:rgba(45,212,160,.1); color:var(--success); }
+        .trend-down { background:rgba(252,92,125,.1); color:var(--danger); }
+        .stat-val { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; margin-bottom:4px; }
+        .stat-lbl { font-size:13px; color:var(--muted); }
+
+        /* ── TABLE ── */
+        .table-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; margin-bottom:24px; }
+        .table-header { padding:18px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+        .table-title { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; }
+        .table-wrap { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; }
+        th { padding:12px 16px; text-align:left; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); border-bottom:1px solid var(--border); white-space:nowrap; }
+        td { padding:14px 16px; font-size:13px; border-bottom:1px solid rgba(42,42,58,.5); vertical-align:middle; }
+        tr:last-child td { border-bottom:none; }
+        tr:hover td { background:rgba(124,92,252,.03); }
+        .td-name { font-weight:600; max-width:200px; }
+        .td-id { font-family:monospace; font-size:11px; color:var(--muted); }
+        .td-actions { display:flex; gap:8px; }
+
+        /* ── BADGES ── */
+        .badge { padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; display:inline-flex; align-items:center; gap:4px; }
+        .badge-available { background:rgba(45,212,160,.1); color:var(--success); border:1px solid rgba(45,212,160,.2); }
+        .badge-soldout   { background:rgba(252,92,125,.1); color:var(--danger);  border:1px solid rgba(252,92,125,.2); }
+        .badge-booked    { background:rgba(45,212,160,.1); color:var(--success); border:1px solid rgba(45,212,160,.2); }
+        .badge-cancelled { background:rgba(252,92,125,.1); color:var(--danger);  border:1px solid rgba(252,92,125,.2); }
+
+        /* ── MODAL ── */
+        .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.7); backdrop-filter:blur(4px); z-index:200; display:none; align-items:center; justify-content:center; padding:20px; }
+        .modal-overlay.show { display:flex; animation:fadeIn .2s; }
+        @keyframes fadeIn { from{opacity:0}to{opacity:1} }
+        .modal { background:var(--surface); border:1px solid var(--border); border-radius:16px; width:100%; max-width:500px; box-shadow:0 30px 80px rgba(0,0,0,.5); animation:fadeUp .3s ease; }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)} }
+        .modal-header { padding:20px 24px 0; display:flex; justify-content:space-between; align-items:center; }
+        .modal-title { font-family:'Syne',sans-serif; font-size:18px; font-weight:700; }
+        .modal-close { width:30px; height:30px; border-radius:7px; background:var(--surface2); border:1px solid var(--border); color:var(--muted); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+        .modal-close:hover { color:var(--text); border-color:var(--accent); }
+        .modal-body { padding:20px 24px 24px; }
+        .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+        /* ── ALERT ── */
+        .alert { padding:11px 14px; border-radius:8px; font-size:13px; margin-bottom:16px; display:none; align-items:center; gap:8px; }
+        .alert.show { display:flex; }
+        .alert-error { background:rgba(252,92,125,.1); color:var(--danger); border:1px solid rgba(252,92,125,.2); }
+
+        /* ── REVENUE BARS ── */
+        .revenue-list { display:flex; flex-direction:column; gap:14px; padding:20px; }
+        .revenue-item { }
+        .revenue-item-header { display:flex; justify-content:space-between; margin-bottom:6px; font-size:13px; }
+        .revenue-item-name { font-weight:500; }
+        .revenue-item-val { color:var(--gold); font-weight:700; }
+        .revenue-bar { height:6px; background:var(--surface2); border-radius:3px; overflow:hidden; }
+        .revenue-bar-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .5s ease; }
+
+        /* ── TOAST ── */
+        .toast-container { position:fixed; bottom:24px; right:24px; z-index:300; display:flex; flex-direction:column; gap:8px; }
+        .toast { padding:12px 16px; border-radius:10px; font-size:13px; font-weight:500; display:flex; align-items:center; gap:8px; box-shadow:0 8px 24px rgba(0,0,0,.3); animation:slideIn .3s ease; }
+        @keyframes slideIn { from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)} }
+        .toast-success { background:#0d2b22; color:var(--success); border:1px solid rgba(45,212,160,.3); }
+        .toast-error   { background:#2b0d1a; color:var(--danger);  border:1px solid rgba(252,92,125,.3); }
+
+        .empty { text-align:center; padding:50px 20px; color:var(--muted); }
+        .spinner { width:18px; height:18px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; display:inline-block; }
+        @keyframes spin { to{transform:rotate(360deg)} }
+
+        .search-input { padding:9px 14px 9px 36px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:13px; outline:none; width:220px; }
+        .search-input:focus { border-color:var(--accent); }
+        .search-wrap { position:relative; }
+        .search-wrap .s-icon { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--muted); }
+
+        .tab-content { display:none; }
+        .tab-content.active { display:block; }
+    </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ══ LOGIN PAGE ══ -->
+<div id="loginPage" style="width:100%">
+    <div class="login-wrap">
+        <div class="login-box">
+            <div class="login-title">Quản trị viên</div>
+            <div class="login-sub">
+                <i data-lucide="shield" width="14" height="14"></i>
+                Chỉ dành cho tài khoản Admin
+            </div>
+            <div id="loginAlert" class="alert alert-error"></div>
+            <div class="field"><label>Email Admin</label><input type="email" id="adminEmail" placeholder="admin@ticketapp.com"></div>
+            <div class="field"><label>Mật khẩu</label><input type="password" id="adminPassword" placeholder="••••••••"></div>
+            <button class="btn btn-primary btn-full" onclick="adminLogin()">
+                <i data-lucide="log-in" width="15" height="15"></i> Đăng nhập
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ ADMIN DASHBOARD ══ -->
+<div id="adminPage" style="display:none; width:100%">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div style="width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 10px var(--accent)"></div>
+            <span class="logo-text">Ticket</span>App
+            <span class="admin-badge">Admin</span>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Tổng quan</div>
+            <div class="nav-item active" id="nav-dashboard" onclick="switchTab('dashboard')">
+                <i data-lucide="layout-dashboard" width="16" height="16"></i> Dashboard
+            </div>
+            <div class="nav-section">Quản lý</div>
+            <div class="nav-item" id="nav-events" onclick="switchTab('events')">
+                <i data-lucide="calendar" width="16" height="16"></i> Sự kiện
+                <span class="badge" id="eventsBadge">0</span>
+            </div>
+            <div class="nav-item" id="nav-tickets" onclick="switchTab('tickets')">
+                <i data-lucide="ticket" width="16" height="16"></i> Vé đã đặt
+                <span class="badge" id="ticketsBadge">0</span>
+            </div>
+            <div class="nav-item" id="nav-revenue" onclick="switchTab('revenue')">
+                <i data-lucide="bar-chart-2" width="16" height="16"></i> Doanh thu
+            </div>
+            <div class="nav-section">Hệ thống</div>
+            <div class="nav-item" onclick="window.open('index.html','_blank')">
+                <i data-lucide="external-link" width="16" height="16"></i> Xem trang web
+            </div>
+            <div class="nav-item" onclick="adminLogout()">
+                <i data-lucide="log-out" width="16" height="16"></i> Đăng xuất
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="admin-info">
+                <div class="admin-avatar">A</div>
+                <div>
+                    <div class="admin-name">Administrator</div>
+                    <div class="admin-role">admin@ticketapp.com</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+
+        <!-- DASHBOARD TAB -->
+        <div id="tab-dashboard" class="tab-content active">
+            <div class="page-header">
+                <div class="page-title">Dashboard</div>
+                <div class="page-sub">Tổng quan hệ thống TicketApp</div>
+            </div>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card"><div class="stat-val"><span class="spinner"></span></div><div class="stat-lbl">Đang tải...</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">Doanh thu theo sự kiện</div>
+                    </div>
+                    <div class="revenue-list" id="revenueList">
+                        <div class="empty"><span class="spinner"></span></div>
+                    </div>
+                </div>
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">Vé đặt gần đây</div>
+                    </div>
+                    <div id="recentTickets" style="padding:0">
+                        <div class="empty"><span class="spinner"></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EVENTS TAB -->
+        <div id="tab-events" class="tab-content">
+            <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start">
+                <div>
+                    <div class="page-title">Quản lý sự kiện</div>
+                    <div class="page-sub">Thêm, sửa, xóa sự kiện</div>
+                </div>
+                <button class="btn btn-primary" onclick="openAddEvent()">
+                    <i data-lucide="plus" width="15" height="15"></i> Thêm sự kiện
+                </button>
+            </div>
+            <div class="table-card">
+                <div class="table-header">
+                    <div class="table-title">Danh sách sự kiện</div>
+                    <div class="search-wrap">
+                        <span class="s-icon"><i data-lucide="search" width="13" height="13"></i></span>
+                        <input type="text" class="search-input" placeholder="Tìm kiếm..." oninput="filterEventTable(this.value)">
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sự kiện</th>
+                                <th>Ngày</th>
+                                <th>Địa điểm</th>
+                                <th>Vé</th>
+                                <th>Giá</th>
+                                <th>Trạng thái</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="eventsTableBody">
+                            <tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)"><span class="spinner"></span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TICKETS TAB -->
+        <div id="tab-tickets" class="tab-content">
+            <div class="page-header">
+                <div class="page-title">Vé đã đặt</div>
+                <div class="page-sub">Danh sách tất cả vé trong hệ thống</div>
+            </div>
+            <div class="table-card">
+                <div class="table-header">
+                    <div class="table-title">Tất cả vé</div>
+                    <div class="search-wrap">
+                        <span class="s-icon"><i data-lucide="search" width="13" height="13"></i></span>
+                        <input type="text" class="search-input" placeholder="Tìm theo tên, email..." oninput="filterTicketTable(this.value)">
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mã vé</th>
+                                <th>Sự kiện</th>
+                                <th>Khách hàng</th>
+                                <th>Email</th>
+                                <th>Thời gian</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ticketsTableBody">
+                            <tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)"><span class="spinner"></span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- REVENUE TAB -->
+        <div id="tab-revenue" class="tab-content">
+            <div class="page-header">
+                <div class="page-title">Báo cáo doanh thu</div>
+                <div class="page-sub">Thống kê chi tiết theo sự kiện</div>
+            </div>
+            <div class="stats-grid" id="revenueStats"></div>
+            <div class="table-card">
+                <div class="table-header"><div class="table-title">Chi tiết doanh thu</div></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Sự kiện</th><th>Vé đã bán</th><th>Doanh thu</th><th>Tỷ lệ</th></tr>
+                        </thead>
+                        <tbody id="revenueTableBody">
+                            <tr><td colspan="4" style="text-align:center;padding:30px;color:var(--muted)"><span class="spinner"></span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ══ ADD/EDIT EVENT MODAL ══ -->
+<div class="modal-overlay" id="eventModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title" id="eventModalTitle">Thêm sự kiện mới</div>
+            <button class="modal-close" onclick="closeEventModal()"><i data-lucide="x" width="14" height="14"></i></button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="editEventId">
+            <div class="field">
+                <label>Tên sự kiện</label>
+                <input type="text" id="evName" placeholder="VD: Concert Sơn Tùng MTP">
+            </div>
+            <div class="form-row">
+                <div class="field">
+                    <label>Ngày tổ chức</label>
+                    <input type="date" id="evDate">
+                </div>
+                <div class="field">
+                    <label>Địa điểm</label>
+                    <input type="text" id="evLocation" placeholder="Hà Nội">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="field">
+                    <label>Số lượng vé</label>
+                    <input type="number" id="evTickets" placeholder="100" min="1">
+                </div>
+                <div class="field">
+                    <label>Giá vé (VNĐ)</label>
+                    <input type="number" id="evPrice" placeholder="500000" min="0">
+                </div>
+            </div>
+            <div class="field">
+                <label>Mô tả (tuỳ chọn)</label>
+                <textarea id="evDesc" placeholder="Mô tả ngắn về sự kiện..."></textarea>
+            </div>
+            <div style="display:flex;gap:10px">
+                <button class="btn btn-ghost" onclick="closeEventModal()" style="flex:1;justify-content:center">Hủy</button>
+                <button class="btn btn-primary" onclick="saveEvent()" style="flex:2;justify-content:center" id="saveEventBtn">
+                    <i data-lucide="save" width="15" height="15"></i> Lưu sự kiện
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ DELETE CONFIRM MODAL ══ -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title" style="color:var(--danger)">Xác nhận xóa</div>
+            <button class="modal-close" onclick="closeModal('deleteModal')"><i data-lucide="x" width="14" height="14"></i></button>
+        </div>
+        <div class="modal-body">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding:16px;background:rgba(252,92,125,.05);border-radius:10px;border:1px solid rgba(252,92,125,.15)">
+                <div style="width:40px;height:40px;border-radius:10px;background:rgba(252,92,125,.15);display:flex;align-items:center;justify-content:center;color:var(--danger);flex-shrink:0">
+                    <i data-lucide="trash-2" width="20" height="20"></i>
+                </div>
+                <div>
+                    <div style="font-weight:600;margin-bottom:3px">Xóa sự kiện?</div>
+                    <div style="font-size:13px;color:var(--muted)">Hành động này không thể hoàn tác.</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:10px">
+                <button class="btn btn-ghost" onclick="closeModal('deleteModal')" style="flex:1;justify-content:center">Hủy</button>
+                <button class="btn btn-danger" onclick="confirmDelete()" style="flex:1;justify-content:center">
+                    <i data-lucide="trash-2" width="14" height="14"></i> Xóa
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const ENDPOINT    = 'http://localhost:4566/2015-03-31/functions';
+const ADMIN_EMAIL = 'admin@ticketapp.com';
+const ADMIN_PASS  = 'admin123';
+
+let adminUser      = null;
+let allEvents      = [];
+let allTickets     = [];
+let statsData      = null;
+let deleteTargetId = null;
+
+// ══ API ══
+async function callLambda(fn, body={}) {
+    try {
+        const res  = await fetch(`${ENDPOINT}/${fn}/invocations`, {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ body: JSON.stringify(body) })
+        });
+        const text = await res.text();
+        if (!text?.trim()) return { statusCode:500, data:{message:'Response rỗng'} };
+        const outer = JSON.parse(text);
+        if (outer.statusCode !== undefined) {
+            const inner = typeof outer.body==='string' ? JSON.parse(outer.body) : (outer.body||{});
+            return { statusCode:outer.statusCode, data:inner };
+        }
+        return { statusCode:res.status, data:outer };
+    } catch(e) { return { statusCode:500, data:{message:e.message} }; }
+}
+
+// ══ TOAST ══
+function toast(msg, type='success') {
+    const el = document.createElement('div');
+    el.className = `toast toast-${type}`;
+    el.innerHTML = `<i data-lucide="${type==='success'?'check-circle':'x-circle'}" width="15" height="15"></i> ${msg}`;
+    document.getElementById('toastContainer').appendChild(el);
+    lucide.createIcons({ nodes:[el] });
+    setTimeout(()=>el.remove(), 3500);
+}
+
+// ══ LOGIN ══
+async function adminLogin() {
+    const email = document.getElementById('adminEmail').value.trim();
+    const pass  = document.getElementById('adminPassword').value;
+
+    if (email !== ADMIN_EMAIL || pass !== ADMIN_PASS) {
+        const al = document.getElementById('loginAlert');
+        al.innerHTML = '<i data-lucide="alert-circle" width="14" height="14"></i> Email hoặc mật khẩu không đúng!';
+        al.classList.add('show');
+        lucide.createIcons({ nodes:[al] });
+        return;
+    }
+
+    adminUser = { email };
+    document.getElementById('loginPage').style.display  = 'none';
+    document.getElementById('adminPage').style.display  = 'flex';
+    lucide.createIcons();
+    loadDashboard();
+}
+
+function adminLogout() {
+    adminUser = null;
+    document.getElementById('loginPage').style.display  = 'block';
+    document.getElementById('adminPage').style.display  = 'none';
+}
+
+// ══ TABS ══
+function switchTab(tab) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(`tab-${tab}`).classList.add('active');
+    document.getElementById(`nav-${tab}`).classList.add('active');
+
+    if (tab==='events')  loadEventsTab();
+    if (tab==='tickets') loadTicketsTab();
+    if (tab==='revenue') loadRevenueTab();
+    if (tab==='dashboard') loadDashboard();
+}
+
+// ══ DASHBOARD ══
+async function loadDashboard() {
+    const r = await callLambda('admin_stats', { email: ADMIN_EMAIL });
+    if (r.statusCode !== 200) { toast('Không tải được thống kê!','error'); return; }
+    statsData = r.data;
+
+    document.getElementById('eventsBadge').textContent  = statsData.totalEvents;
+    document.getElementById('ticketsBadge').textContent = statsData.bookedTickets;
+
+    document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div class="stat-icon si-purple"><i data-lucide="calendar" width="20" height="20"></i></div>
+                <span class="stat-trend trend-up">Sự kiện</span>
+            </div>
+            <div class="stat-val">${statsData.totalEvents}</div>
+            <div class="stat-lbl">Tổng sự kiện</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div class="stat-icon si-pink"><i data-lucide="users" width="20" height="20"></i></div>
+                <span class="stat-trend trend-up">Users</span>
+            </div>
+            <div class="stat-val">${statsData.totalUsers}</div>
+            <div class="stat-lbl">Người dùng</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div class="stat-icon si-green"><i data-lucide="ticket" width="20" height="20"></i></div>
+                <span class="stat-trend trend-up">Đã đặt</span>
+            </div>
+            <div class="stat-val">${statsData.bookedTickets}</div>
+            <div class="stat-lbl">Vé đã bán</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div class="stat-icon si-gold"><i data-lucide="banknote" width="20" height="20"></i></div>
+                <span class="stat-trend trend-up">Doanh thu</span>
+            </div>
+            <div class="stat-val">${fmtMoney(statsData.totalRevenue)}</div>
+            <div class="stat-lbl">Tổng doanh thu</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div class="stat-icon si-blue"><i data-lucide="x-circle" width="20" height="20"></i></div>
+                <span class="stat-trend trend-down">Hủy</span>
+            </div>
+            <div class="stat-val">${statsData.cancelledTickets}</div>
+            <div class="stat-lbl">Vé đã hủy</div>
+        </div>
+    `;
+    lucide.createIcons();
+
+    // Revenue bars
+    const maxRev = Math.max(...(statsData.revenueByEvent||[]).map(e=>e.revenue), 1);
+    document.getElementById('revenueList').innerHTML = statsData.revenueByEvent.length
+        ? statsData.revenueByEvent.map(e=>`
+            <div class="revenue-item">
+                <div class="revenue-item-header">
+                    <span class="revenue-item-name">${e.name}</span>
+                    <span class="revenue-item-val">${fmtMoney(e.revenue)}</span>
+                </div>
+                <div class="revenue-bar">
+                    <div class="revenue-bar-fill" style="width:${Math.round(e.revenue/maxRev*100)}%"></div>
+                </div>
+            </div>`).join('')
+        : '<div class="empty">Chưa có doanh thu</div>';
+
+    // Recent tickets
+    const rTickets = await callLambda('admin_events', { email:ADMIN_EMAIL, action:'list_tickets' });
+    const recent   = (rTickets.data.tickets||[]).slice(0,5);
+    document.getElementById('recentTickets').innerHTML = recent.length
+        ? `<table style="width:100%"><tbody>${
+            recent.map(t=>`
+            <tr>
+                <td style="padding:12px 16px">
+                    <div style="font-weight:600;font-size:13px">${t.userName}</div>
+                    <div style="font-size:11px;color:var(--muted)">${t.eventName}</div>
+                </td>
+                <td style="padding:12px 16px;text-align:right">
+                    <span class="badge badge-${t.status}">${t.status==='booked'?'Đã đặt':'Đã hủy'}</span>
+                </td>
+            </tr>`).join('')
+          }</tbody></table>`
+        : '<div class="empty">Chưa có vé nào</div>';
+}
+
+// ══ EVENTS TAB ══
+async function loadEventsTab() {
+    const r = await callLambda('admin_events', { email:ADMIN_EMAIL, action:'list' });
+    allEvents = r.data.events || [];
+    renderEventsTable(allEvents);
+}
+
+function renderEventsTable(events) {
+    document.getElementById('eventsTableBody').innerHTML = events.length
+        ? events.map(e=>`
+            <tr>
+                <td>
+                    <div class="td-name">${e.name}</div>
+                    <div class="td-id">${e.eventId}</div>
+                </td>
+                <td>${e.date}</td>
+                <td>${e.location}</td>
+                <td>${e.remainingTickets}/${e.totalTickets}</td>
+                <td style="color:var(--gold);font-weight:600">${fmtMoney(e.price)}</td>
+                <td>
+                    <span class="badge ${e.remainingTickets>0?'badge-available':'badge-soldout'}">
+                        ${e.remainingTickets>0?'Còn vé':'Hết vé'}
+                    </span>
+                </td>
+                <td>
+                    <div class="td-actions">
+                        <button class="btn btn-ghost" onclick="openEditEvent('${e.eventId}')" style="padding:6px 10px">
+                            <i data-lucide="pencil" width="13" height="13"></i>
+                        </button>
+                        <button class="btn btn-danger" onclick="openDeleteEvent('${e.eventId}')" style="padding:6px 10px">
+                            <i data-lucide="trash-2" width="13" height="13"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>`).join('')
+        : '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">Chưa có sự kiện nào</td></tr>';
+    lucide.createIcons();
+}
+
+function filterEventTable(q) {
+    const filtered = allEvents.filter(e =>
+        e.name.toLowerCase().includes(q.toLowerCase()) ||
+        e.location.toLowerCase().includes(q.toLowerCase())
+    );
+    renderEventsTable(filtered);
+}
+
+function openAddEvent() {
+    document.getElementById('eventModalTitle').textContent = 'Thêm sự kiện mới';
+    document.getElementById('editEventId').value = '';
+    document.getElementById('evName').value     = '';
+    document.getElementById('evDate').value     = '';
+    document.getElementById('evLocation').value = '';
+    document.getElementById('evTickets').value  = '';
+    document.getElementById('evPrice').value    = '';
+    document.getElementById('evDesc').value     = '';
+    document.getElementById('eventModal').classList.add('show');
+    lucide.createIcons();
+}
+
+function openEditEvent(eventId) {
+    const e = allEvents.find(ev=>ev.eventId===eventId);
+    if (!e) return;
+    document.getElementById('eventModalTitle').textContent = 'Chỉnh sửa sự kiện';
+    document.getElementById('editEventId').value = e.eventId;
+    document.getElementById('evName').value     = e.name;
+    document.getElementById('evDate').value     = e.date;
+    document.getElementById('evLocation').value = e.location;
+    document.getElementById('evTickets').value  = e.totalTickets;
+    document.getElementById('evPrice').value    = e.price;
+    document.getElementById('evDesc').value     = e.description||'';
+    document.getElementById('eventModal').classList.add('show');
+    lucide.createIcons();
+}
+
+function closeEventModal() {
+    document.getElementById('eventModal').classList.remove('show');
+}
+
+async function saveEvent() {
+    const id       = document.getElementById('editEventId').value;
+    const name     = document.getElementById('evName').value.trim();
+    const date     = document.getElementById('evDate').value;
+    const location = document.getElementById('evLocation').value.trim();
+    const tickets  = document.getElementById('evTickets').value;
+    const price    = document.getElementById('evPrice').value;
+    const desc     = document.getElementById('evDesc').value.trim();
+
+    if (!name||!date||!location||!tickets||!price) { toast('Vui lòng điền đầy đủ!','error'); return; }
+
+    const btn = document.getElementById('saveEventBtn');
+    btn.innerHTML = '<span class="spinner"></span> Đang lưu...';
+    btn.disabled  = true;
+
+    let r;
+    if (id) {
+        r = await callLambda('admin_events', { email:ADMIN_EMAIL, action:'update', eventId:id, name, date, location, price, description:desc });
+    } else {
+        r = await callLambda('admin_events', { email:ADMIN_EMAIL, action:'add', name, date, location, totalTickets:tickets, price, description:desc });
+    }
+
+    btn.innerHTML = '<i data-lucide="save" width="15" height="15"></i> Lưu sự kiện';
+    btn.disabled  = false;
+    lucide.createIcons({ nodes:[btn] });
+
+    if (r.statusCode===200) {
+        toast(id ? 'Cập nhật thành công!' : 'Thêm sự kiện thành công!');
+        closeEventModal();
+        loadEventsTab();
+        loadDashboard();
+    } else {
+        toast(r.data.message||'Có lỗi xảy ra!','error');
+    }
+}
+
+function openDeleteEvent(eventId) {
+    deleteTargetId = eventId;
+    document.getElementById('deleteModal').classList.add('show');
+    lucide.createIcons();
+}
+
+async function confirmDelete() {
+    if (!deleteTargetId) return;
+    const r = await callLambda('admin_events', { email:ADMIN_EMAIL, action:'delete', eventId:deleteTargetId });
+    closeModal('deleteModal');
+    if (r.statusCode===200) {
+        toast('Xóa sự kiện thành công!');
+        loadEventsTab();
+        loadDashboard();
+    } else {
+        toast(r.data.message||'Xóa thất bại!','error');
+    }
+    deleteTargetId = null;
+}
+
+// ══ TICKETS TAB ══
+async function loadTicketsTab() {
+    const r = await callLambda('admin_events', { email:ADMIN_EMAIL, action:'list_tickets' });
+    allTickets = r.data.tickets || [];
+    renderTicketsTable(allTickets);
+}
+
+function renderTicketsTable(tickets) {
+    document.getElementById('ticketsTableBody').innerHTML = tickets.length
+        ? tickets.map(t=>`
+            <tr>
+                <td class="td-id">${t.ticketId.substring(0,8)}...</td>
+                <td><div style="font-weight:500;font-size:13px">${t.eventName}</div></td>
+                <td>${t.userName}</td>
+                <td style="color:var(--muted);font-size:12px">${t.userEmail}</td>
+                <td style="color:var(--muted);font-size:12px">${t.createdAt?.substring(0,16)||'—'}</td>
+                <td><span class="badge badge-${t.status}">${t.status==='booked'?'Đã đặt':'Đã hủy'}</span></td>
+            </tr>`).join('')
+        : '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--muted)">Chưa có vé nào</td></tr>';
+    lucide.createIcons();
+}
+
+function filterTicketTable(q) {
+    const filtered = allTickets.filter(t =>
+        t.userName.toLowerCase().includes(q.toLowerCase()) ||
+        t.userEmail.toLowerCase().includes(q.toLowerCase()) ||
+        t.eventName.toLowerCase().includes(q.toLowerCase())
+    );
+    renderTicketsTable(filtered);
+}
+
+// ══ REVENUE TAB ══
+async function loadRevenueTab() {
+    if (!statsData) {
+        const r = await callLambda('admin_stats', { email:ADMIN_EMAIL });
+        statsData = r.data;
+    }
+    const totalRevenue = statsData.totalRevenue || 0;
+
+    document.getElementById('revenueStats').innerHTML = `
+        <div class="stat-card">
+            <div class="stat-card-top"><div class="stat-icon si-gold"><i data-lucide="banknote" width="20" height="20"></i></div></div>
+            <div class="stat-val">${fmtMoney(totalRevenue)}</div>
+            <div class="stat-lbl">Tổng doanh thu</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-top"><div class="stat-icon si-green"><i data-lucide="ticket" width="20" height="20"></i></div></div>
+            <div class="stat-val">${statsData.bookedTickets}</div>
+            <div class="stat-lbl">Vé đã bán</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-top"><div class="stat-icon si-purple"><i data-lucide="trending-up" width="20" height="20"></i></div></div>
+            <div class="stat-val">${statsData.bookedTickets>0 ? fmtMoney(Math.round(totalRevenue/statsData.bookedTickets)) : '0đ'}</div>
+            <div class="stat-lbl">Doanh thu/vé trung bình</div>
+        </div>
+    `;
+    lucide.createIcons();
+
+    const rows = statsData.revenueByEvent || [];
+    document.getElementById('revenueTableBody').innerHTML = rows.length
+        ? rows.map(e=>`
+            <tr>
+                <td><div style="font-weight:600">${e.name}</div></td>
+                <td>${e.tickets} vé</td>
+                <td style="color:var(--gold);font-weight:700">${fmtMoney(e.revenue)}</td>
+                <td>
+                    <div style="display:flex;align-items:center;gap:8px">
+                        <div style="flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden">
+                            <div style="height:100%;width:${Math.round(e.revenue/totalRevenue*100)}%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px"></div>
+                        </div>
+                        <span style="font-size:12px;color:var(--muted);width:36px">${Math.round(e.revenue/totalRevenue*100)}%</span>
+                    </div>
+                </td>
+            </tr>`).join('')
+        : '<tr><td colspan="4" style="text-align:center;padding:40px;color:var(--muted)">Chưa có doanh thu</td></tr>';
+}
+
+// ══ HELPERS ══
+function fmtMoney(n) {
+    return Number(n).toLocaleString('vi-VN') + 'đ';
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+}
+
+['eventModal','deleteModal'].forEach(id => {
+    document.getElementById(id).addEventListener('click', function(e) {
+        if (e.target===this) closeModal(id);
+    });
+});
+
+// ══ INIT ══
+lucide.createIcons();
+</script>
+</body>
+</html>
